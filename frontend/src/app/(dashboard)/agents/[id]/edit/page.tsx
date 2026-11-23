@@ -1,0 +1,53 @@
+"use client";
+import { useAuth } from "@/lib/auth";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { agents as agentsApi, ApiError } from "@/lib/api";
+import { useParams, useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+
+export default function EditAgentPage() {
+  const { currentOrg } = useAuth();
+  const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const qc = useQueryClient();
+  const [form, setForm] = useState({ name: "", description: "", system_prompt: "", model_name: "gemini-3.6-flash", temperature: 0.3, max_tokens: 4096, max_steps: 10, tools: [] as string[] });
+  const [error, setError] = useState("");
+
+  const { data: agent } = useQuery({
+    queryKey: ["agent", currentOrg?.id, id],
+    queryFn: () => agentsApi.get(currentOrg!.id, id),
+    enabled: !!currentOrg && !!id,
+  });
+
+  useEffect(() => {
+    if (agent) setForm({ name: agent.name, description: agent.description || "", system_prompt: agent.system_prompt, model_name: agent.model_name, temperature: agent.temperature, max_tokens: agent.max_tokens, max_steps: agent.max_steps, tools: agent.tools || [] });
+  }, [agent]);
+
+  const updateMut = useMutation({
+    mutationFn: () => agentsApi.update(currentOrg!.id, id, form),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["agent"] }); router.push(`/agents/${id}`); },
+    onError: (err: Error) => setError(err instanceof ApiError ? err.message : "Update failed"),
+  });
+
+  return (
+    <div className="max-w-2xl">
+      <h1 className="text-2xl font-bold text-white mb-6">Edit Agent</h1>
+      <form onSubmit={(e) => { e.preventDefault(); updateMut.mutate(); }} className="space-y-5">
+        {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>}
+        <div className="rounded-xl p-5 space-y-4" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
+          <div><label className="block text-sm text-zinc-300 mb-1">Name</label><input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>
+          <div><label className="block text-sm text-zinc-300 mb-1">Description</label><input value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>
+          <div><label className="block text-sm text-zinc-300 mb-1">System Prompt</label><textarea value={form.system_prompt} onChange={(e) => setForm((f) => ({ ...f, system_prompt: e.target.value }))} rows={6} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono" /></div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><label className="block text-sm text-zinc-300 mb-1">Model</label><select value={form.model_name} onChange={(e) => setForm((f) => ({ ...f, model_name: e.target.value }))} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white"><option value="gemini-3.6-flash">Gemini 3.6 Flash (Primary - Recommended)</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast / Cost Effective)</option><option value="gemini-3.5-flash">Gemini 3.5 Flash (Fallback)</option></select></div>
+            <div><label className="block text-sm text-zinc-300 mb-1">Temperature: {form.temperature}</label><input type="range" min="0" max="2" step="0.1" value={form.temperature} onChange={(e) => setForm((f) => ({ ...f, temperature: parseFloat(e.target.value) }))} className="w-full accent-indigo-500 mt-2" /></div>
+          </div>
+        </div>
+        <div className="flex gap-3">
+          <button type="submit" disabled={updateMut.isPending} className="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium disabled:opacity-50">{updateMut.isPending ? "Saving..." : "Save Changes"}</button>
+          <button type="button" onClick={() => router.back()} className="px-6 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white" style={{ background: "var(--secondary)" }}>Cancel</button>
+        </div>
+      </form>
+    </div>
+  );
+}

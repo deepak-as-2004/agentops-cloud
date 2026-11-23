@@ -1,0 +1,24 @@
+# Node dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Next.js build output
+.next
+out
+build
+
+# Environment files and secrets
+.env*
+!.env*.example
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Git metadata
+.git
+.gitignore
+.dockerignore

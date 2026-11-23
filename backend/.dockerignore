@@ -1,0 +1,38 @@
+# Virtual environments
+.venv
+venv
+ENV
+
+# Secrets and environment files
+.env
+.env.*
+!.env*.example
+
+# Python bytecode and caches
+__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+
+# Local databases and temp files
+*.db
+*.sqlite3
+test.db
+
+# Test files and coverage
+tests
+.coverage
+htmlcov
+
+# Logs
+*.log
+logs
+
+# Uploads directory contents
+uploads/*
+!uploads/.gitkeep
+
+# Git metadata
+.git
+.gitignore
+.dockerignore
