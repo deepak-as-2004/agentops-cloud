@@ -1,7 +1,7 @@
 "use client";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { monitoring, type DashboardMetrics } from "@/lib/api";
+import { monitoring } from "@/lib/api";
 import Link from "next/link";
 
 function MetricCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {

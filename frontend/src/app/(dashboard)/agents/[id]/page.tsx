@@ -1,15 +1,14 @@
 "use client";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { agents as agentsApi, type Agent } from "@/lib/api";
-import { useParams, useRouter } from "next/navigation";
+import { agents as agentsApi } from "@/lib/api";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 
 export default function AgentDetailPage() {
   const { currentOrg } = useAuth();
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"overview" | "versions">("overview");
 

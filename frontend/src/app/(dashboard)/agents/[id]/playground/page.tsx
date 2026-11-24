@@ -1,7 +1,7 @@
 "use client";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { agents as agentsApi, executions as execApi, type Agent, type ExecutionDetail } from "@/lib/api";
+import { agents as agentsApi, executions as execApi, type ExecutionDetail } from "@/lib/api";
 import { useParams } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 
@@ -79,7 +79,11 @@ export default function PlaygroundPage() {
   const toggleStep = (stepId: string) => {
     setExpandedSteps((prev) => {
       const next = new Set(prev);
-      next.has(stepId) ? next.delete(stepId) : next.add(stepId);
+      if (next.has(stepId)) {
+        next.delete(stepId);
+      } else {
+        next.add(stepId);
+      }
       return next;
     });
   };

@@ -1,7 +1,7 @@
 "use client";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { knowledge as kbApi, ApiError } from "@/lib/api";
+import { knowledge as kbApi } from "@/lib/api";
 import { useState, useRef } from "react";
 
 export default function KnowledgePage() {

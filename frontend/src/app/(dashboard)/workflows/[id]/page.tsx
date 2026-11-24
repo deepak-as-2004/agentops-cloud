@@ -3,7 +3,6 @@ import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { workflows as wfApi } from "@/lib/api";
 import { useParams } from "next/navigation";
-import { useState } from "react";
 
 const NODE_COLORS: Record<string, string> = {
   trigger: "bg-blue-500/20 border-blue-500/40 text-blue-300",
@@ -34,7 +33,6 @@ export default function WorkflowDetailPage() {
   if (!workflow) return <div className="text-center py-16 text-zinc-400">Workflow not found</div>;
 
   const nodes = workflow.definition?.nodes || [];
-  const edges = workflow.definition?.edges || [];
 
   return (
     <div>

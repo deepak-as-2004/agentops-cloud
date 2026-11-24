@@ -1,7 +1,7 @@
 "use client";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { agents as agentsApi, type Agent } from "@/lib/api";
+import { agents as agentsApi } from "@/lib/api";
 import Link from "next/link";
 
 function AgentStatusBadge({ status }: { status: string }) {
