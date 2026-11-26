@@ -46,9 +46,9 @@ export default function NewWorkflowPage() {
           <div><label className="block text-sm text-zinc-300 mb-1">Name *</label><input value={name} onChange={(e) => setName(e.target.value)} required className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Support Ticket Triage" /></div>
           <div><label className="block text-sm text-zinc-300 mb-1">Description</label><textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Describe the workflow..." /></div>
         </div>
-        <div className="flex gap-3">
-          <button type="submit" disabled={loading} className="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium disabled:opacity-50">{loading ? "Creating..." : "Create Workflow"}</button>
-          <button type="button" onClick={() => router.back()} className="px-6 py-2.5 rounded-lg text-sm font-medium text-zinc-400" style={{ background: "var(--secondary)" }}>Cancel</button>
+        <div className="flex flex-col-reverse sm:flex-row gap-3">
+          <button type="button" onClick={() => router.back()} className="w-full sm:w-auto px-6 py-2.5 rounded-lg text-sm font-medium text-zinc-400" style={{ background: "var(--secondary)" }}>Cancel</button>
+          <button type="submit" disabled={loading} className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium disabled:opacity-50">{loading ? "Creating..." : "Create Workflow"}</button>
         </div>
       </form>
     </div>

@@ -81,7 +81,7 @@ export default function DesignSystemGalleryPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-6 md:p-12 space-y-12 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-12 space-y-12 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
         <div>
@@ -248,7 +248,7 @@ export default function DesignSystemGalleryPage() {
         <h2 className="text-sm font-semibold tracking-tight text-muted-foreground uppercase">Tabs System</h2>
         <Card className="p-6">
           <Tabs defaultValue="overview">
-            <div className="flex items-center justify-between pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4">
               <TabsList variant="underline">
                 <TabTrigger value="overview" icon={<Layers className="w-3.5 h-3.5" />}>Overview</TabTrigger>
                 <TabTrigger value="traces" icon={<Activity className="w-3.5 h-3.5" />}>Execution Traces</TabTrigger>

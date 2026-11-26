@@ -67,12 +67,12 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative w-full rounded-xl border border-border bg-card text-card-foreground shadow-xl transition-all animate-in zoom-in-95 duration-150 z-10 overflow-hidden",
+          "relative w-full max-h-[calc(100dvh-2rem)] flex flex-col rounded-xl border border-border bg-card text-card-foreground shadow-xl transition-all animate-in zoom-in-95 duration-150 z-10 overflow-hidden",
           sizes[size],
           className
         )}
       >
-        <div className="flex items-start justify-between p-5 border-b border-border/60">
+        <div className="flex items-start justify-between p-4 sm:p-5 border-b border-border/60 shrink-0">
           <div>
             {title && <h2 className="text-base font-semibold text-foreground tracking-tight">{title}</h2>}
             {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
@@ -87,7 +87,7 @@ export function Dialog({
           </button>
         </div>
 
-        <div className="p-5">{children}</div>
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1">{children}</div>
       </div>
     </div>
   );

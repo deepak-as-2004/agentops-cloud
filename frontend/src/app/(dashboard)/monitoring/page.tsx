@@ -39,22 +39,22 @@ export default function MonitoringPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Monitoring</h1>
-        <p className="text-zinc-400 mt-1">Real-time agent execution performance and reliability metrics</p>
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Monitoring</h1>
+        <p className="text-zinc-400 text-xs sm:text-sm mt-1">Real-time agent execution performance and reliability metrics</p>
       </div>
 
       <div className="rounded-xl overflow-hidden" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
         <div className="p-4 border-b flex justify-between items-center" style={{ borderColor: "var(--border)" }}>
-          <h2 className="font-semibold text-white">Execution History</h2>
+          <h2 className="font-semibold text-white text-base sm:text-lg">Execution History</h2>
           <span className="text-xs text-zinc-500">{execs?.length || 0} total runs</span>
         </div>
         {isLoading ? (
           <div className="p-4 space-y-3">{[1, 2, 3].map(i => <div key={i} className="h-12 bg-zinc-800 rounded animate-pulse" />)}</div>
         ) : !execs?.length ? (
-          <div className="p-8 text-center text-zinc-500">No executions recorded yet.</div>
+          <div className="p-8 text-center text-zinc-500 text-xs sm:text-sm">No executions recorded yet.</div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+            <table className="w-full text-xs sm:text-sm min-w-[720px]">
               <thead>
                 <tr className="text-zinc-400 text-left border-b" style={{ borderColor: "var(--border)" }}>
                   <th className="px-4 py-3 font-medium">Status & Error</th>
@@ -81,18 +81,18 @@ export default function MonitoringPage() {
                     <td className="px-4 py-3 text-zinc-300 max-w-xs truncate" title={exec.input_message}>
                       {exec.input_message}
                     </td>
-                    <td className="px-4 py-3 text-zinc-400">
+                    <td className="px-4 py-3 text-zinc-400 font-mono text-xs">
                       {exec.execution_time_ms ? `${exec.execution_time_ms.toLocaleString()}ms` : "—"}
                     </td>
-                    <td className="px-4 py-3 text-zinc-400">
+                    <td className="px-4 py-3 text-zinc-400 font-mono text-xs">
                       {exec.token_usage
                         ? `${(exec.token_usage.input_tokens + exec.token_usage.output_tokens).toLocaleString()}`
                         : "—"}
                     </td>
-                    <td className="px-4 py-3 text-zinc-400">
+                    <td className="px-4 py-3 text-zinc-400 font-mono text-xs">
                       {exec.estimated_cost != null ? `$${exec.estimated_cost.toFixed(6)}` : "Unknown"}
                     </td>
-                    <td className="px-4 py-3 text-zinc-500 text-xs">
+                    <td className="px-4 py-3 text-zinc-500 text-xs font-mono">
                       {new Date(exec.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                     </td>
                   </tr>

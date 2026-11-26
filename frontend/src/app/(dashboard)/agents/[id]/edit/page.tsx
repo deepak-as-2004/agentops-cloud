@@ -97,7 +97,7 @@ function EditAgentForm({ agent, orgId, agentId }: { agent: Agent; orgId: string;
         <CardHeader>
           <CardTitle>Model Hyperparameters</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Select
             label="Foundation Model"
             value={form.model_name}
@@ -123,12 +123,12 @@ function EditAgentForm({ agent, orgId, agentId }: { agent: Agent; orgId: string;
             />
           </div>
         </CardContent>
-        <CardFooter className="flex items-center gap-3">
-          <Button type="submit" isLoading={updateMut.isPending}>
-            Save Changes
-          </Button>
-          <Button type="button" variant="outline" onClick={() => router.back()}>
+        <CardFooter className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+          <Button type="button" variant="outline" onClick={() => router.back()} className="w-full sm:w-auto">
             Cancel
+          </Button>
+          <Button type="submit" isLoading={updateMut.isPending} className="w-full sm:w-auto">
+            Save Changes
           </Button>
         </CardFooter>
       </Card>
