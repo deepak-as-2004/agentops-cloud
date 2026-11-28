@@ -186,3 +186,11 @@ Full Terraform configuration is included in `infrastructure/terraform/`:
 - **AWS WAF**: Edge rate limiting, DDoS mitigation, and OWASP Top 10 protection.
 
 See [`infrastructure/aws-architecture.md`](infrastructure/aws-architecture.md) for full deployment instructions and cost analysis.
+
+
+
+
+
+## Off Campus Verification
+
+Off Campus Code: 2YHHHY
