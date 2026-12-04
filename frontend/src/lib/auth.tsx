@@ -1,4 +1,5 @@
 "use client";
+
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { auth as authApi, type User, type Org } from "@/lib/api";
 
@@ -28,18 +29,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await authApi.me();
       setUser(data.user);
       setOrgs(data.organizations);
-      if (data.organizations.length > 0 && !currentOrg) {
-        setCurrentOrg(data.organizations[0] as Org);
-      }
+      setCurrentOrg((prev) => {
+        if (prev && data.organizations.some((o) => o.id === prev.id)) {
+          return prev;
+        }
+        return data.organizations[0] ?? null;
+      });
     } catch {
       setUser(null);
       setOrgs([]);
+      setCurrentOrg(null);
     } finally {
       setIsLoading(false);
     }
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    let isSubscribed = true;
+    authApi
+      .me()
+      .then((data) => {
+        if (!isSubscribed) return;
+        setUser(data.user);
+        setOrgs(data.organizations);
+        setCurrentOrg((prev) => {
+          if (prev && data.organizations.some((o) => o.id === prev.id)) {
+            return prev;
+          }
+          return data.organizations[0] ?? null;
+        });
+      })
+      .catch(() => {
+        if (!isSubscribed) return;
+        setUser(null);
+        setOrgs([]);
+        setCurrentOrg(null);
+      })
+      .finally(() => {
+        if (isSubscribed) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
 
   const login = async (email: string, password: string) => {
     await authApi.login({ email, password });
@@ -61,9 +96,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user, orgs, currentOrg, isLoading,
+        user,
+        orgs,
+        currentOrg,
+        isLoading,
         isAuthenticated: !!user,
-        login, register, logout,
+        login,
+        register,
+        logout,
         setCurrentOrg: (org: Org) => setCurrentOrg(org),
         refresh,
       }}

@@ -1,53 +1,180 @@
 "use client";
+
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { agents as agentsApi, ApiError } from "@/lib/api";
+import { agents as agentsApi, ApiError, type Agent } from "@/lib/api";
 import { useParams, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select } from "@/components/ui/select";
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/components/ui/toast";
+
+function EditAgentForm({ agent, orgId, agentId }: { agent: Agent; orgId: string; agentId: string }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({
+    name: agent.name,
+    description: agent.description || "",
+    system_prompt: agent.system_prompt,
+    model_name: agent.model_name,
+    temperature: agent.temperature,
+    max_tokens: agent.max_tokens,
+    max_steps: agent.max_steps,
+    tools: agent.tools || [],
+  });
+
+  const updateMut = useMutation({
+    mutationFn: () => agentsApi.update(orgId, agentId, form),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["agent", orgId, agentId] });
+      toast.success("Agent updated", "Configuration saved successfully.");
+      router.push(`/agents/${agentId}`);
+    },
+    onError: (err: Error) => {
+      const msg = err instanceof ApiError ? err.message : "Update failed";
+      setError(msg);
+      toast.error("Failed to update agent", msg);
+    },
+  });
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        updateMut.mutate();
+      }}
+      className="space-y-6"
+    >
+      {error && (
+        <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+          {error}
+        </div>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Basic Details</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Input
+            label="Agent Name *"
+            value={form.name}
+            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+            required
+          />
+          <Input
+            label="Description"
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            placeholder="Brief overview of agent capabilities"
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>System Instructions</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Textarea
+            label="System Prompt"
+            value={form.system_prompt}
+            onChange={(e) => setForm((f) => ({ ...f, system_prompt: e.target.value }))}
+            rows={8}
+            isCode
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Model Hyperparameters</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Select
+            label="Foundation Model"
+            value={form.model_name}
+            onChange={(e) => setForm((f) => ({ ...f, model_name: e.target.value }))}
+            options={[
+              { value: "gemini-3.6-flash", label: "Gemini 3.6 Flash (Primary - Recommended)" },
+              { value: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite (Fast / Cost Effective)" },
+              { value: "gemini-3.5-flash", label: "Gemini 3.5 Flash (Fallback)" },
+            ]}
+          />
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-foreground">
+              Temperature: {form.temperature}
+            </label>
+            <input
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value={form.temperature}
+              onChange={(e) => setForm((f) => ({ ...f, temperature: parseFloat(e.target.value) }))}
+              className="w-full accent-indigo-500 mt-2 cursor-pointer"
+            />
+          </div>
+        </CardContent>
+        <CardFooter className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+          <Button type="button" variant="outline" onClick={() => router.back()} className="w-full sm:w-auto">
+            Cancel
+          </Button>
+          <Button type="submit" isLoading={updateMut.isPending} className="w-full sm:w-auto">
+            Save Changes
+          </Button>
+        </CardFooter>
+      </Card>
+    </form>
+  );
+}
 
 export default function EditAgentPage() {
   const { currentOrg } = useAuth();
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const qc = useQueryClient();
-  const [form, setForm] = useState({ name: "", description: "", system_prompt: "", model_name: "gemini-3.6-flash", temperature: 0.3, max_tokens: 4096, max_steps: 10, tools: [] as string[] });
-  const [error, setError] = useState("");
 
-  const { data: agent } = useQuery({
+  const { data: agent, isLoading } = useQuery({
     queryKey: ["agent", currentOrg?.id, id],
     queryFn: () => agentsApi.get(currentOrg!.id, id),
     enabled: !!currentOrg && !!id,
   });
 
-  useEffect(() => {
-    if (agent) setForm({ name: agent.name, description: agent.description || "", system_prompt: agent.system_prompt, model_name: agent.model_name, temperature: agent.temperature, max_tokens: agent.max_tokens, max_steps: agent.max_steps, tools: agent.tools || [] });
-  }, [agent]);
-
-  const updateMut = useMutation({
-    mutationFn: () => agentsApi.update(currentOrg!.id, id, form),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["agent"] }); router.push(`/agents/${id}`); },
-    onError: (err: Error) => setError(err instanceof ApiError ? err.message : "Update failed"),
-  });
-
   return (
-    <div className="max-w-2xl">
-      <h1 className="text-2xl font-bold text-white mb-6">Edit Agent</h1>
-      <form onSubmit={(e) => { e.preventDefault(); updateMut.mutate(); }} className="space-y-5">
-        {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>}
-        <div className="rounded-xl p-5 space-y-4" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
-          <div><label className="block text-sm text-zinc-300 mb-1">Name</label><input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>
-          <div><label className="block text-sm text-zinc-300 mb-1">Description</label><input value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>
-          <div><label className="block text-sm text-zinc-300 mb-1">System Prompt</label><textarea value={form.system_prompt} onChange={(e) => setForm((f) => ({ ...f, system_prompt: e.target.value }))} rows={6} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono" /></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-sm text-zinc-300 mb-1">Model</label><select value={form.model_name} onChange={(e) => setForm((f) => ({ ...f, model_name: e.target.value }))} className="w-full px-3 py-2 rounded-lg text-sm bg-zinc-900 border border-zinc-700 text-white"><option value="gemini-3.6-flash">Gemini 3.6 Flash (Primary - Recommended)</option><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Fast / Cost Effective)</option><option value="gemini-3.5-flash">Gemini 3.5 Flash (Fallback)</option></select></div>
-            <div><label className="block text-sm text-zinc-300 mb-1">Temperature: {form.temperature}</label><input type="range" min="0" max="2" step="0.1" value={form.temperature} onChange={(e) => setForm((f) => ({ ...f, temperature: parseFloat(e.target.value) }))} className="w-full accent-indigo-500 mt-2" /></div>
-          </div>
+    <div className="max-w-3xl space-y-6">
+      <Breadcrumbs
+        items={[
+          { label: "Agents", href: "/agents" },
+          { label: agent?.name || "Agent", href: `/agents/${id}` },
+          { label: "Edit Configuration" },
+        ]}
+      />
+
+      <div>
+        <h1 className="text-xl font-bold tracking-tight text-foreground">Edit Agent Configuration</h1>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Update instructions, model parameters, and runtime tools.
+        </p>
+      </div>
+
+      {isLoading ? (
+        <div className="space-y-4">
+          <Skeleton variant="card" />
+          <Skeleton variant="card" />
         </div>
-        <div className="flex gap-3">
-          <button type="submit" disabled={updateMut.isPending} className="px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium disabled:opacity-50">{updateMut.isPending ? "Saving..." : "Save Changes"}</button>
-          <button type="button" onClick={() => router.back()} className="px-6 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-white" style={{ background: "var(--secondary)" }}>Cancel</button>
+      ) : agent && currentOrg ? (
+        <EditAgentForm key={agent.id} agent={agent} orgId={currentOrg.id} agentId={id} />
+      ) : (
+        <div className="text-center py-12 text-xs text-muted-foreground">
+          Agent not found or organization access denied.
         </div>
-      </form>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
-import { agents as agentsApi, type Agent } from "@/lib/api";
+import { agents as agentsApi } from "@/lib/api";
 import Link from "next/link";
 
 function AgentStatusBadge({ status }: { status: string }) {
@@ -27,12 +27,15 @@ export default function AgentsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-white">Agents</h1>
-          <p className="text-zinc-400 mt-1">Manage your AI agents</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">Agents</h1>
+          <p className="text-zinc-400 text-xs sm:text-sm mt-1">Manage your AI agents</p>
         </div>
-        <Link href="/agents/new" className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors">
+        <Link
+          href="/agents/new"
+          className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition-colors text-center w-full sm:w-auto"
+        >
           + Create Agent
         </Link>
       </div>
@@ -50,10 +53,10 @@ export default function AgentsPage() {
       ) : !agentList?.length ? (
         <div className="text-center py-16 rounded-xl" style={{ background: "var(--card)", border: "1px solid var(--border)" }}>
           <svg className="w-12 h-12 mx-auto mb-4 text-zinc-600" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19 14.5" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19 14.5M14.25 3.104c.251.023.501.05.75.082M19 14.5l-2.47 2.47a2.25 2.25 0 01-1.591.659H9.061a2.25 2.25 0 01-1.591-.659L5 14.5m14 0V17a2 2 0 01-2 2H7a2 2 0 01-2-2v-2.5" />
           </svg>
           <h3 className="text-lg font-medium text-white mb-1">No agents yet</h3>
-          <p className="text-zinc-500 mb-4">Create your first AI agent to get started.</p>
+          <p className="text-zinc-500 text-xs sm:text-sm mb-4">Create your first AI agent to get started.</p>
           <Link href="/agents/new" className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium">
             Create Agent
           </Link>
@@ -67,14 +70,14 @@ export default function AgentsPage() {
               className="rounded-xl p-5 hover:border-indigo-500/50 transition-colors"
               style={{ background: "var(--card)", border: "1px solid var(--border)" }}
             >
-              <div className="flex items-start justify-between mb-3">
-                <h3 className="font-semibold text-white">{agent.name}</h3>
+              <div className="flex items-start justify-between mb-3 gap-2">
+                <h3 className="font-semibold text-white truncate">{agent.name}</h3>
                 <AgentStatusBadge status={agent.status} />
               </div>
               <p className="text-sm text-zinc-400 mb-3 line-clamp-2">{agent.description || "No description"}</p>
-              <div className="flex items-center gap-3 text-xs text-zinc-500">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-500">
                 <span className="flex items-center gap-1">
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
+                  <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
                   {agent.model_name}
                 </span>
                 <span>T: {agent.temperature}</span>
